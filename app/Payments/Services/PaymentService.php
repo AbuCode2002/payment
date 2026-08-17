@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Payments\DTO\ChargeRequest;
 use App\Payments\Exceptions\ProviderAmbiguousException;
+use App\Payments\Exceptions\ProviderException;
 use App\Payments\Providers\ProviderRegistry;
 use App\Support\Money;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -156,6 +157,12 @@ class PaymentService
             $result = $provider->charge($this->chargeRequestFor($payment));
         } catch (ProviderAmbiguousException $e) {
             return $this->markAmbiguous($payment, $e);
+        } catch (ProviderException $e) {
+            // A protocol or credentials error: the provider understood us and
+            // refused. That is a final answer, so the attempt is closed rather
+            // than left pending — a payment stuck in `pending` would block every
+            // future attempt on this order forever.
+            return $this->markRejected($payment, $e);
         }
 
         $this->states->applyPaymentStatus(
@@ -172,6 +179,22 @@ class PaymentService
                     (array) $payment->provider_payload,
                     ['charge_response' => $result->raw],
                 ),
+            ],
+            actor: 'api',
+        );
+
+        return $payment->refresh();
+    }
+
+    private function markRejected(Payment $payment, ProviderException $e): Payment
+    {
+        $this->states->applyPaymentStatus(
+            payment: $payment,
+            incoming: PaymentStatus::Failed,
+            occurredAt: now(),
+            attributes: [
+                'failure_code' => $e->providerCode ?? 'provider_error',
+                'failure_message' => $e->getMessage(),
             ],
             actor: 'api',
         );

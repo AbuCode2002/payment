@@ -15,6 +15,7 @@ use App\Payments\Services\PaymentAuditLogger;
 use App\Payments\Webhooks\Handlers\PayPalWebhookHandler;
 use App\Payments\Webhooks\Handlers\StripeWebhookHandler;
 use App\Payments\Webhooks\WebhookProcessor;
+use App\Sandbox\ProviderSimulator;
 use App\Support\CorrelationId;
 use Illuminate\Support\ServiceProvider;
 
@@ -46,5 +47,14 @@ class PaymentServiceProvider extends ServiceProvider
             ],
             audit: $app->make(PaymentAuditLogger::class),
         ));
+
+        $this->app->singleton(ProviderSimulator::class);
+    }
+
+    public function boot(): void
+    {
+        // Registered once per process, so a web request and a Horizon worker
+        // both talk to the same simulated provider.
+        $this->app->make(ProviderSimulator::class)->register();
     }
 }

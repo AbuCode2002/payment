@@ -87,6 +87,13 @@ class PaymentStateMachine
 
             if ($incoming === PaymentStatus::Succeeded) {
                 $payment->succeeded_at ??= $occurredAt;
+
+                // Clear the failure text left over from an earlier attempt or
+                // from an ambiguous outcome. A succeeded payment carrying
+                // "timed out; outcome unknown" reads as a contradiction to
+                // everyone who sees it afterwards.
+                $payment->failure_code = $attributes['failure_code'] ?? null;
+                $payment->failure_message = $attributes['failure_message'] ?? null;
             }
 
             if (in_array($incoming, [PaymentStatus::Failed, PaymentStatus::Canceled], true)) {

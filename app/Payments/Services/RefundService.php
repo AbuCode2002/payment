@@ -11,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Refund;
 use App\Payments\DTO\RefundRequest;
 use App\Payments\Exceptions\ProviderAmbiguousException;
+use App\Payments\Exceptions\ProviderException;
 use App\Payments\Providers\ProviderRegistry;
 use App\Support\Money;
 use DomainException;
@@ -156,6 +157,19 @@ class RefundService
             );
 
             return $refund;
+        } catch (ProviderException $e) {
+            // Refused, not unanswered: close the refund so the amount goes back
+            // into the refundable balance instead of being held by a row that
+            // will never settle.
+            $this->states->applyRefundStatus(
+                refund: $refund,
+                incoming: RefundStatus::Failed,
+                occurredAt: now(),
+                attributes: ['failure_message' => $e->getMessage()],
+                actor: 'api',
+            );
+
+            return $refund->refresh();
         }
 
         $this->states->applyRefundStatus(

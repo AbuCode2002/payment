@@ -75,4 +75,25 @@ return [
         'stale_after_minutes' => 60,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Local provider simulator
+    |--------------------------------------------------------------------------
+    | Answers Stripe and PayPal HTTP calls locally so the whole system can be
+    | driven without live credentials. The provider classes themselves still
+    | run for real — only the far end of the socket is replaced.
+    |
+    | Refuses to arm in production. See App\Sandbox\ProviderSimulator.
+    */
+
+    'simulator' => [
+        'enabled' => (bool) env('PAYMENTS_SIMULATOR', false),
+    ],
+
+    /*
+    | URL the app uses to call itself when the panel replays a webhook. Inside
+    | Docker that is the nginx service, not the host-facing APP_URL.
+    */
+    'internal_url' => env('APP_INTERNAL_URL', env('APP_URL', 'http://localhost')),
+
 ];

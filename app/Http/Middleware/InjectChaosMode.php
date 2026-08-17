@@ -28,11 +28,7 @@ class InjectChaosMode
 
         $mode = $request->header((string) config('chaos.header', 'X-Chaos'));
 
-        if (is_string($mode) && in_array($mode, [
-            ChaosMonkey::MODE_TIMEOUT,
-            ChaosMonkey::MODE_FAILURE,
-            ChaosMonkey::MODE_LATENCY,
-        ], true)) {
+        if (is_string($mode) && in_array($mode, ChaosMonkey::modes(), true)) {
             $this->chaos->force($mode);
         }
 

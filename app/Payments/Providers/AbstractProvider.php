@@ -98,6 +98,11 @@ abstract class AbstractProvider implements PaymentProviderInterface
             $this->chaos->beforeRequest($provider, $operation);
 
             $response = $callback($this->http());
+
+            // The provider has already acted by this point. Dropping the answer
+            // here reproduces the one failure that can actually cost a customer
+            // money twice, which no amount of retrying would ever reveal.
+            $this->chaos->afterResponse($provider, $operation);
         } catch (ConnectionException $e) {
             $durationMs = (int) ((microtime(true) - $startedAt) * 1000);
 

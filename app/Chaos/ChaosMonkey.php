@@ -26,6 +26,19 @@ class ChaosMonkey
 
     public const MODE_LATENCY = 'latency';
 
+    /**
+     * The nastiest one, and the reason this project exists: the request DOES
+     * reach the provider and is processed, and only the response is lost. The
+     * money moved; we just never found out.
+     */
+    public const MODE_LOST_RESPONSE = 'lost_response';
+
+    /** @return list<string> */
+    public static function modes(): array
+    {
+        return [self::MODE_TIMEOUT, self::MODE_FAILURE, self::MODE_LATENCY, self::MODE_LOST_RESPONSE];
+    }
+
     private ?string $forcedMode = null;
 
     /** Set by ChaosHeaderMiddleware, and propagated into queued jobs. */
@@ -61,7 +74,8 @@ class ChaosMonkey
 
         $mode = $this->forcedMode ?? $this->roll();
 
-        if ($mode === null) {
+        if ($mode === null || $mode === self::MODE_LOST_RESPONSE) {
+            // lost_response is applied on the way back, not on the way out.
             return;
         }
 
@@ -82,6 +96,29 @@ class ChaosMonkey
             self::MODE_LATENCY => usleep(max(0, (int) config('chaos.latency_ms')) * 1000),
             default => null,
         };
+    }
+
+    /**
+     * Called after the provider answered but before we act on the answer.
+     *
+     * @throws ConnectionException when the response is "lost"
+     */
+    public function afterResponse(string $provider, string $operation): void
+    {
+        if (! $this->isArmed() || $this->forcedMode !== self::MODE_LOST_RESPONSE) {
+            return;
+        }
+
+        Log::channel('payments')->warning('chaos.injected', [
+            'provider' => $provider,
+            'operation' => $operation,
+            'mode' => self::MODE_LOST_RESPONSE,
+            'note' => 'the provider processed this request; only the response was dropped',
+        ]);
+
+        throw new ConnectionException(
+            "cURL error 28: Operation timed out (chaos: response dropped after {$provider}/{$operation} succeeded)"
+        );
     }
 
     private function roll(): ?string

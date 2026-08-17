@@ -41,5 +41,7 @@
         <env name="PAYPAL_CLIENT_SECRET" value="paypal_test_secret"/>
         <env name="PAYPAL_WEBHOOK_ID" value="WH-TEST-0001"/>
         <env name="CHAOS_ENABLED" value="false"/>
+        <!-- Tests stub HTTP themselves; the simulator would fight them for it. -->
+        <env name="PAYMENTS_SIMULATOR" value="false"/>
     </php>
 </phpunit>
