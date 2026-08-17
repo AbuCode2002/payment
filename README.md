@@ -12,7 +12,28 @@ PHP 8.3 · Laravel 12 · MySQL 8.4 · Redis + Horizon · Docker Compose
 
 ---
 
-## Быстрый старт
+## Запустить в браузере, ничего не устанавливая
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/AbuCode2002/payment)
+
+Codespaces поднимает весь стек (PHP-FPM, nginx, MySQL, Redis, Horizon) и выдаёт публичный HTTPS-адрес.
+Скрипт `.devcontainer/setup.sh` накатывает миграции, включает симулятор провайдеров и **генерирует пароль
+к панели** — он печатается в логе создания и лежит в `.env`.
+
+После старта: вкладка **PORTS** → порт 8080 → `Open in Browser`.
+Чтобы дать ссылку кому-то ещё, там же смените visibility на **Public**.
+
+Оговорка по-честному: **это не постоянный хостинг.** Codespace засыпает при простое, адрес привязан
+к конкретному codespace, и квота на бесплатном тарифе ограничена. GitHub не выполняет PHP на Pages —
+для ссылки, живущей 24/7, нужен обычный хостинг (Railway, Render, Fly.io, VPS).
+
+Готовый рантайм-образ на этот случай уже собирается в GitHub Container Registry:
+`ghcr.io/abucode2002/payment:main`. Его можно подставить вместо локальной сборки в `docker-compose.yml`
+(`image:` вместо `build:`) — MySQL и Redis приложению всё равно нужны рядом.
+
+---
+
+## Быстрый старт локально
 
 ```bash
 cp .env.example .env && make up
@@ -56,8 +77,19 @@ cp .env.example .env && make up
 | Возврат с ключом идемпотентности | повтор с тем же ключом не возвращает деньги дважды |
 | `payments:reconcile` | сверка с выгрузкой симулированного провайдера |
 
-Панель без авторизации — это песочница. Первое, что нужно сделать перед тем, как открыть её
-куда-то наружу, — прикрутить аутентификацию.
+### Доступ
+
+Панель и Horizon закрыты паролем из `PANEL_PASSWORD`. Правило намеренно fail-closed:
+
+| Пароль | Окружение | Результат |
+|---|---|---|
+| задан | любое | форма входа |
+| не задан | `local` и `APP_URL` не https | открыто (удобство на своей машине) |
+| не задан | всё остальное | **403 с объяснением** |
+
+«Local» само по себе не доказывает, что достучаться можете только вы: у Codespace окружение тоже
+`local`, а проброшенный порт — публичный. Поэтому в Codespaces пароль генерируется всегда.
+Попытки входа троттлятся, сравнение пароля константное по времени, при входе пересоздаётся сессия.
 
 ```bash
 make test               # весь набор на sqlite
@@ -355,7 +387,7 @@ $ make test-concurrency
 ## Тесты
 
 ```
-Tests:    86 passed, 2 skipped (260 assertions)   # sqlite
+Tests:    94 passed, 2 skipped (279 assertions)   # sqlite
 Tests:    3 passed                                # --group=concurrency, MySQL
 ```
 
@@ -368,6 +400,7 @@ Tests:    3 passed                                # --group=concurrency, MySQL
 | [`LostResponseTest`](tests/Feature/Payments/LostResponseTest.php) | провайдер списал, ответ потерян: восстановление без второго списания, очистка устаревшего текста ошибки, вебхук успевает раньше пробы |
 | [`ProviderRejectionTest`](tests/Feature/Payments/ProviderRejectionTest.php) | отказ провайдера закрывает попытку вместо вечного `pending`; эндпоинт отвечает, а не падает с 500 |
 | [`PanelTest`](tests/Feature/Panel/PanelTest.php) | панель: двойной клик даёт один платёж, chaos-режим, перерасход возврата, сгенерированный вебхук принимается нашим же эндпоинтом, испорченная подпись — нет |
+| [`PanelAuthTest`](tests/Feature/Panel/PanelAuthTest.php) | панель без пароля не отдаётся наружу; пустой пароль ничего не открывает; API и вебхуки не заперты за паролем панели |
 | [`RetryPolicyTest`](tests/Feature/Payments/RetryPolicyTest.php) | 5xx ретраится, отказ карты — нет, исчерпанные ретраи дают `unknown`, а не `failed` |
 | [`StripeSignatureTest`](tests/Feature/Webhooks/StripeSignatureTest.php) | нет подписи / чужой секрет / протухший timestamp / подменённое тело → 400 и ноль записей |
 | [`DuplicateWebhookTest`](tests/Feature/Webhooks/DuplicateWebhookTest.php) | тот же `event_id` дважды и трижды меняет состояние один раз |
@@ -435,8 +468,9 @@ Payload вебхуков — в [`tests/Fixtures`](tests/Fixtures), взяты �
 Нужны метрики (доля ambiguous, возраст самого старого нерешённого платежа, лаг обработки вебхуков)
 и алерты по ним.
 
-**Авторизация.** У API её нет вообще — это песочница. В проде — аутентификация, разграничение прав
-на возвраты и rate limiting.
+**Авторизация.** Панель закрыта общим паролем — этого хватает песочнице, но не проду. Там нужны
+настоящие учётные записи, разграничение прав (кто может возвращать деньги, а кто только смотреть),
+аудит действий по пользователю и rate limiting. У JSON API аутентификации нет вообще.
 
 ---
 

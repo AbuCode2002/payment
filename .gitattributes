@@ -3,8 +3,9 @@
 *.php diff=php
 *.md diff=markdown
 
-# Must stay LF or the container refuses to run it.
+# Must stay LF or the container refuses to run them.
 docker/php/entrypoint.sh text eol=lf
+.devcontainer/setup.sh text eol=lf
 Makefile text eol=lf
 
 /.github export-ignore

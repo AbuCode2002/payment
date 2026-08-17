@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RequirePanelAuth;
 use Illuminate\Support\Str;
 
 return [
@@ -12,7 +13,9 @@ return [
 
     'prefix' => env('HORIZON_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_horizon:'),
 
-    'middleware' => ['web'],
+    // Same gate as the panel: Horizon exposes queue payloads, which carry
+    // provider ids and customer data.
+    'middleware' => ['web', RequirePanelAuth::class],
 
     'waits' => [
         'redis:default' => 60,

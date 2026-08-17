@@ -6,12 +6,20 @@ namespace App\Providers;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // Behind a TLS-terminating proxy (Codespaces, any load balancer) the
+        // app only sees http, so every generated URL and form action would come
+        // out as http and be blocked as mixed content.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         // Fail loudly on a typo'd column or an attribute that was never loaded,
         // rather than silently writing nothing and reading null.
         //

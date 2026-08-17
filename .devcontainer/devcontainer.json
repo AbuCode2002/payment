@@ -1,0 +1,39 @@
+{
+    "name": "Payment Reliability Sandbox",
+    "dockerComposeFile": ["../docker-compose.yml"],
+    "service": "app",
+    "workspaceFolder": "/var/www/html",
+
+    // Keep php-fpm as the container command; nginx talks to it on :9000.
+    "overrideCommand": false,
+    "runServices": ["app", "nginx", "mysql", "redis", "horizon"],
+
+    "forwardPorts": [8080],
+    "portsAttributes": {
+        "8080": {
+            "label": "Panel",
+            "onAutoForward": "notify"
+        }
+    },
+
+    // Needed so the app can work out its own public URL. Codespaces exposes
+    // these on the host; without passing them through, the container has no way
+    // to know it is being served over HTTPS on a forwarded domain.
+    "containerEnv": {
+        "CODESPACE_NAME": "${localEnv:CODESPACE_NAME}",
+        "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN": "${localEnv:GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
+    },
+
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    "remoteUser": "root",
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bmewburn.vscode-intelephense-client",
+                "onecentlin.laravel-blade",
+                "editorconfig.editorconfig"
+            ]
+        }
+    }
+}

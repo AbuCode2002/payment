@@ -106,6 +106,12 @@
         <a href="{{ route('panel.index') }}">Заказы</a>
         <a href="/horizon" target="_blank" rel="noopener">Horizon</a>
         <a href="/up" target="_blank" rel="noopener">Health</a>
+        @if (session(config('panel.session_key')) === true)
+            <form method="POST" action="{{ route('panel.logout') }}" style="display:inline">
+                @csrf
+                <button type="submit" class="ghost" style="padding:2px 10px;font-size:13px">Выйти</button>
+            </form>
+        @endif
     </nav>
 </header>
 
@@ -120,9 +126,9 @@
         <div class="flash err">{{ implode("\n", $errors->all()) }}</div>
     @endif
 
-    @unless ($simulator->isEnabled())
+    @if (isset($simulator) && ! $simulator->isEnabled())
         <div class="flash err">Симулятор провайдеров выключен (PAYMENTS_SIMULATOR=false). Оплата пойдёт в реальные Stripe/PayPal — нужны боевые ключи в .env.</div>
-    @endunless
+    @endif
 
     @yield('content')
 </main>

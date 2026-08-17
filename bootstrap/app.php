@@ -3,6 +3,7 @@
 use App\Console\Commands\ReconcilePayments;
 use App\Console\Commands\RefreshExchangeRates;
 use App\Http\Middleware\AssignCorrelationId;
+use App\Http\Middleware\RequirePanelAuth;
 use App\Http\Middleware\VerifyPayPalWebhookSignature;
 use App\Http\Middleware\VerifyStripeWebhookSignature;
 use Illuminate\Console\Scheduling\Schedule;
@@ -29,7 +30,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'webhook.stripe' => VerifyStripeWebhookSignature::class,
             'webhook.paypal' => VerifyPayPalWebhookSignature::class,
+            'panel.auth' => RequirePanelAuth::class,
         ]);
+
+        // Codespaces (and any other reverse proxy) terminates TLS in front of
+        // us. Without this, generated URLs come out as http and the redirect
+        // after login bounces the browser out of the forwarded port.
+        $middleware->trustProxies(at: '*');
     })
     ->withSchedule(function (Schedule $schedule) {
         // Rates are snapshotted per order, but the table still needs fresh data

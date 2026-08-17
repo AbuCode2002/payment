@@ -22,6 +22,16 @@ class PanelTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The panel is behind a password now; these tests are about what it
+        // does once you are through the door. The door itself is PanelAuthTest.
+        config(['panel.password' => 'panel-test-secret']);
+        $this->withSession([config('panel.session_key') => true]);
+    }
+
     #[Test]
     public function the_dashboard_lists_orders(): void
     {
