@@ -7,6 +7,7 @@ namespace App\Payments\Webhooks;
 use App\Enums\Provider;
 use App\Payments\Exceptions\ProviderException;
 use App\Payments\Providers\PayPalProvider;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -73,7 +74,7 @@ class PayPalSignatureVerifier
                         'webhook_event' => $payload,
                     ],
                 );
-        } catch (ProviderException|\Illuminate\Http\Client\ConnectionException $e) {
+        } catch (ProviderException|ConnectionException $e) {
             // Cannot verify => cannot trust. Rejecting means PayPal redelivers,
             // which is exactly the behaviour we want; accepting unverified
             // events "to be safe" would be the opposite of safe.

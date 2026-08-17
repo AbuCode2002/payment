@@ -8,13 +8,14 @@ use App\Enums\Provider;
 use App\Enums\RefundStatus;
 use App\Models\Concerns\HasPublicId;
 use App\Support\Money;
+use Database\Factories\RefundFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Refund extends Model
 {
-    /** @use HasFactory<\Database\Factories\RefundFactory> */
+    /** @use HasFactory<RefundFactory> */
     use HasFactory;
 
     use HasPublicId;

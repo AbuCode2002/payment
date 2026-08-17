@@ -1,0 +1,33 @@
+{
+  "id": "evt_3PsandboxSucceeded01",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735689600,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": "req_sandbox01",
+    "idempotency_key": null
+  },
+  "type": "payment_intent.succeeded",
+  "data": {
+    "object": {
+      "id": "pi_3PsandboxSucceeded01",
+      "object": "payment_intent",
+      "amount": 10000,
+      "amount_received": 10000,
+      "capture_method": "automatic",
+      "confirmation_method": "automatic",
+      "created": 1735689600,
+      "currency": "usd",
+      "latest_charge": "ch_3PsandboxSucceeded01",
+      "livemode": false,
+      "metadata": {
+        "order_reference": "ORD-SANDBOX-0001",
+        "idempotency_key": "00000000-0000-0000-0000-000000000000"
+      },
+      "payment_method_types": ["card"],
+      "status": "succeeded"
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 use App\Console\Commands\ReconcilePayments;
 use App\Console\Commands\RefreshExchangeRates;
+use App\Http\Middleware\AssignCorrelationId;
 use App\Http\Middleware\VerifyPayPalWebhookSignature;
 use App\Http\Middleware\VerifyStripeWebhookSignature;
 use Illuminate\Console\Scheduling\Schedule;
@@ -20,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Providers cannot present a CSRF token. Signature verification is what
         // authenticates these routes, and it runs before anything else.
         $middleware->validateCsrfTokens(except: ['webhooks/*']);
+
+        // First in, so every log line and audit row from this request — webhook
+        // included — is stamped with the same trace id.
+        $middleware->prepend(AssignCorrelationId::class);
 
         $middleware->alias([
             'webhook.stripe' => VerifyStripeWebhookSignature::class,

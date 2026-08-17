@@ -1,0 +1,45 @@
+{
+  "id": "evt_3PsandboxRefunded01",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735862400,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": "req_sandbox04",
+    "idempotency_key": null
+  },
+  "type": "charge.refunded",
+  "data": {
+    "object": {
+      "id": "ch_3PsandboxSucceeded01",
+      "object": "charge",
+      "amount": 10000,
+      "amount_refunded": 2500,
+      "created": 1735689600,
+      "currency": "usd",
+      "livemode": false,
+      "payment_intent": "pi_3PsandboxSucceeded01",
+      "refunded": false,
+      "status": "succeeded",
+      "refunds": {
+        "object": "list",
+        "has_more": false,
+        "total_count": 1,
+        "data": [
+          {
+            "id": "re_3PsandboxRefund01",
+            "object": "refund",
+            "amount": 2500,
+            "charge": "ch_3PsandboxSucceeded01",
+            "created": 1735862400,
+            "currency": "usd",
+            "payment_intent": "pi_3PsandboxSucceeded01",
+            "reason": "requested_by_customer",
+            "status": "succeeded"
+          }
+        ]
+      }
+    }
+  }
+}

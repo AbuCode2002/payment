@@ -54,7 +54,7 @@ class WebhookIngestor
         ];
 
         try {
-            $event = WebhookEvent::create($attributes + ['provider_event_id' => $providerEventId]);
+            $event = WebhookEvent::create(array_merge($attributes, ['provider_event_id' => $providerEventId]));
         } catch (UniqueConstraintViolationException) {
             return $this->recordRedelivery($provider, $providerEventId, $attributes);
         }
@@ -66,12 +66,15 @@ class WebhookIngestor
             context: ['event_type' => $eventType, 'provider_event_id' => $providerEventId],
         );
 
+        // Marked queued *before* dispatch: on a synchronous connection the job
+        // runs inside dispatch(), and writing the status afterwards would stomp
+        // on the outcome the handler just recorded.
+        $event->update(['status' => WebhookEventStatus::Queued]);
+
         ProcessWebhookEvent::dispatch($event->id, $this->correlationId->get())
             ->onQueue((string) config('payments.queues.webhooks'));
 
-        $event->update(['status' => WebhookEventStatus::Queued]);
-
-        return $event;
+        return $event->refresh();
     }
 
     /**
@@ -97,14 +100,14 @@ class WebhookIngestor
             ->where('duplicate_of_id', $original->id)
             ->count();
 
-        $duplicate = WebhookEvent::create($attributes + [
+        $duplicate = WebhookEvent::create(array_merge($attributes, [
             'provider_event_id' => $providerEventId.'#'.$deliveryNumber,
             'status' => WebhookEventStatus::Duplicate,
             'duplicate_of_id' => $original->id,
             'order_id' => $original->order_id,
             'payment_id' => $original->payment_id,
             'processed_at' => now(),
-        ]);
+        ]));
 
         $this->audit->record(
             action: 'webhook.duplicate_ignored',

@@ -7,13 +7,14 @@ namespace App\Models;
 use App\Enums\Provider;
 use App\Enums\WebhookEventStatus;
 use App\Models\Concerns\HasPublicId;
+use Database\Factories\WebhookEventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WebhookEvent extends Model
 {
-    /** @use HasFactory<\Database\Factories\WebhookEventFactory> */
+    /** @use HasFactory<WebhookEventFactory> */
     use HasFactory;
 
     use HasPublicId;

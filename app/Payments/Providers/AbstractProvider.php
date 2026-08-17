@@ -91,9 +91,12 @@ abstract class AbstractProvider implements PaymentProviderInterface
         $provider = $this->name()->value;
         $startedAt = microtime(true);
 
-        $this->chaos->beforeRequest($provider, $operation);
-
         try {
+            // Inside the try on purpose: injected chaos must travel the same
+            // path as a real transport failure, or the test would be exercising
+            // something the production code never sees.
+            $this->chaos->beforeRequest($provider, $operation);
+
             $response = $callback($this->http());
         } catch (ConnectionException $e) {
             $durationMs = (int) ((microtime(true) - $startedAt) * 1000);

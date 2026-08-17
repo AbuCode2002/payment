@@ -6,8 +6,8 @@ namespace App\Currency;
 
 use App\Currency\Contracts\ExchangeRateProvider;
 use Carbon\Carbon;
-use RuntimeException;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 
 /**
  * open.er-api.com — free, keyless, and it actually quotes KZT, which most of

@@ -1,0 +1,34 @@
+{
+  "id": "WH-3D002062F8956173J-2S141918RX3618452",
+  "event_version": "1.0",
+  "create_time": "2026-01-05T00:00:00.000Z",
+  "resource_type": "dispute",
+  "resource_version": "1.0",
+  "event_type": "CUSTOMER.DISPUTE.CREATED",
+  "summary": "A new dispute opened with Case # PP-D-1234",
+  "resource": {
+    "dispute_id": "PP-D-1234",
+    "create_time": "2026-01-05T00:00:00.000Z",
+    "update_time": "2026-01-05T00:00:00.000Z",
+    "disputed_transactions": [
+      {
+        "seller_transaction_id": "3C679366HH908993F",
+        "create_time": "2026-01-01T00:00:00.000Z",
+        "invoice_number": "ORD-SANDBOX-0001",
+        "custom": "00000000-0000-0000-0000-000000000000",
+        "seller": {
+          "merchant_id": "5U29WLKrMerchant"
+        }
+      }
+    ],
+    "reason": "MERCHANDISE_OR_SERVICE_NOT_RECEIVED",
+    "status": "OPEN",
+    "dispute_amount": {
+      "currency_code": "USD",
+      "value": "100.00"
+    },
+    "seller_response_due_date": "2026-01-19T00:00:00.000Z",
+    "dispute_life_cycle_stage": "INQUIRY",
+    "dispute_channel": "INTERNAL"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "evt_3PsandboxFailed01",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735689700,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": "req_sandbox03",
+    "idempotency_key": null
+  },
+  "type": "payment_intent.payment_failed",
+  "data": {
+    "object": {
+      "id": "pi_3PsandboxSucceeded01",
+      "object": "payment_intent",
+      "amount": 10000,
+      "amount_received": 0,
+      "created": 1735689700,
+      "currency": "usd",
+      "last_payment_error": {
+        "code": "card_declined",
+        "decline_code": "insufficient_funds",
+        "message": "Your card has insufficient funds.",
+        "type": "card_error"
+      },
+      "livemode": false,
+      "metadata": {
+        "order_reference": "ORD-SANDBOX-0001",
+        "idempotency_key": "00000000-0000-0000-0000-000000000000"
+      },
+      "status": "requires_payment_method"
+    }
+  }
+}

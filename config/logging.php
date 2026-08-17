@@ -1,5 +1,6 @@
 <?php
 
+use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
@@ -49,7 +50,7 @@ return [
             'path' => storage_path('logs/payments.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'days' => 30,
-            'formatter' => Monolog\Formatter\JsonFormatter::class,
+            'formatter' => JsonFormatter::class,
             'formatter_with' => [
                 'appendNewline' => true,
             ],

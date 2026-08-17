@@ -1,0 +1,34 @@
+{
+  "id": "evt_3PsandboxDispute01",
+  "object": "event",
+  "api_version": "2024-06-20",
+  "created": 1735776000,
+  "livemode": false,
+  "pending_webhooks": 1,
+  "request": {
+    "id": null,
+    "idempotency_key": null
+  },
+  "type": "charge.dispute.created",
+  "data": {
+    "object": {
+      "id": "dp_3PsandboxDispute01",
+      "object": "dispute",
+      "amount": 10000,
+      "charge": "ch_3PsandboxSucceeded01",
+      "created": 1735776000,
+      "currency": "usd",
+      "evidence_details": {
+        "due_by": 1736985600,
+        "has_evidence": false,
+        "past_due": false,
+        "submission_count": 0
+      },
+      "is_charge_refundable": true,
+      "livemode": false,
+      "payment_intent": "pi_3PsandboxSucceeded01",
+      "reason": "fraudulent",
+      "status": "needs_response"
+    }
+  }
+}
